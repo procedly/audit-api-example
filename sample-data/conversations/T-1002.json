@@ -1,0 +1,7 @@
+{
+  "ticket_id": "T-1002",
+  "agent": "support-bot",
+  "handled_by": "ai",
+  "closed_at": "2026-11-27T22:03:00Z",
+  "conversation": "Customer: Please cancel my account.\nAgent: I can offer you 40% off your next three invoices.\nCustomer: No thanks, just cancel it.\nAgent: Done, your account is cancelled."
+}

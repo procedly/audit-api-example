@@ -1,0 +1,7 @@
+{
+  "ticket_id": "T-1004",
+  "agent": "agent-12",
+  "handled_by": "human",
+  "closed_at": "2026-11-27T20:15:00Z",
+  "conversation": "Customer: Hi, can I change the email address on my account?\nAgent: Sure, go to Settings, then Profile, and edit the email field.\nCustomer: Found it, thanks.\nAgent: Happy to help."
+}

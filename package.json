@@ -1,0 +1,17 @@
+{
+  "name": "procedly-audit-api-example",
+  "version": "1.0.0",
+  "description": "Audit closed customer service conversations every night with the Procedly REST API.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

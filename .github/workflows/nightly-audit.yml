@@ -1,0 +1,27 @@
+name: Nightly audit
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # every night at 02:00 UTC
+  workflow_dispatch: {}
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node src/index.ts
+        env:
+          PROCEDLY_API_KEY: ${{ secrets.PROCEDLY_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SINCE_HOURS: 24
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audits
+          path: out/
+          if-no-files-found: ignore

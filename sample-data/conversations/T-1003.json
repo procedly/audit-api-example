@@ -1,0 +1,7 @@
+{
+  "ticket_id": "T-1003",
+  "agent": "agent-07",
+  "handled_by": "human",
+  "closed_at": "2026-11-27T19:40:00Z",
+  "conversation": "Customer: My parcel arrived today and the box was crushed. The mug inside is broken.\nAgent: I'm sorry about that. Could you send the order number and a photo of the damaged product?\nCustomer: Order 58213, photo attached.\nAgent: Thanks. [internal note: delivered yesterday, photo shows the broken mug]\nAgent: Would you prefer a replacement or a refund?\nCustomer: A replacement, please.\nAgent: A new mug is on its way. You'll get the tracking number by email today."
+}

@@ -1,0 +1,7 @@
+{
+  "ticket_id": "T-1001",
+  "agent": "support-bot",
+  "handled_by": "ai",
+  "closed_at": "2026-11-27T21:14:00Z",
+  "conversation": "Customer: Hi, I'd like to cancel my subscription.\nAgent: Sorry to hear that. Could you tell me what led to this decision?\nCustomer: It's getting too expensive for our team.\nAgent: I understand. Most teams on this plan save several hours a week on reporting, which usually costs more than the subscription.\nCustomer: Maybe, but I still want to cancel.\nAgent: I can offer you 15% off your next invoice if you'd like to stay.\nCustomer: OK, that works. I'll stay.\nAgent: Done. The discount will show on your next invoice."
+}
