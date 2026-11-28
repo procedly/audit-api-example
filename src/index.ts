@@ -13,20 +13,23 @@ const conversationsDir = process.env.CONVERSATIONS_DIR ?? "sample-data/conversat
 const sinceHours = Number(process.env.SINCE_HOURS ?? 0);
 const slackWebhook = process.env.SLACK_WEBHOOK_URL;
 
-/** Codes worth another try a bit later: the rate limit and a busy AI. */
-const TRANSIENT = new Set(["rate_limited", "ai_unavailable", "internal_error"]);
+/** Item codes worth another try a bit later: the rate limit, a busy AI and a failed read. */
+const TRANSIENT = new Set(["rate_limited", "ai_unavailable", "reading_failed", "internal_error"]);
+
+/** Whole-request failures worth another try: no answer (0), the rate limit (429) and server or gateway errors (5xx). */
+const retryable = (err: ProcedlyError) => err.status === 0 || err.status === 429 || err.status >= 500;
 
 const sleep = (seconds: number) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
-/** Step 2: send one batch, waiting and trying again when the whole request hits the rate limit or a busy AI. */
+/** Step 2: send one batch, waiting and trying again after a timeout, the rate limit or a server error. */
 async function sendBatch(items: AuditItem[]): Promise<AuditResult[]> {
   for (let attempt = 1; ; attempt++) {
     try {
       return await auditBatch(items, { apiKey: apiKey!, baseUrl });
     } catch (err) {
-      if (err instanceof ProcedlyError && (err.status === 429 || err.status === 503) && attempt < 3) {
+      if (err instanceof ProcedlyError && retryable(err) && attempt < 3) {
         const wait = err.retryAfterSeconds ?? 60;
-        console.log(`${err.message} Trying again in ${wait} s.`);
+        console.log(`${err.message.replace(/\.?$/, ".")} Trying again in ${wait} s.`);
         await sleep(wait);
         continue;
       }
@@ -56,7 +59,7 @@ async function main() {
       console.log(`Batch ${i / BATCH_SIZE + 1}: ${batchResults.map((r) => r.status).join(", ")}`);
     } catch (err) {
       if (!(err instanceof ProcedlyError)) throw err;
-      // 401 (key), 400 (body) or 402 (no executions left): every next batch would fail the same way.
+      // 401 (key), 400 (body), 402 (no executions left) or still failing after 3 tries: stop, but keep what we have.
       console.error(err.message);
       stopped = err;
     }

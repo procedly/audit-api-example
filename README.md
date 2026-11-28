@@ -44,7 +44,7 @@ conversation again returns the saved result as `duplicate` without using executi
 | --- | --- |
 | `src/export.ts` | Load the conversations closed since the last run. **Replace this with your helpdesk's API.** |
 | `src/procedly.ts` | Send a batch of up to 10 conversations to `POST /api/v1/audits`. |
-| `src/index.ts` | Batches, retries after the rate limit, then the summary. |
+| `src/index.ts` | Batches, retries after a timeout, the rate limit or a server error, then the summary. |
 | `src/summary.ts` | One CSV row per audited process, and the Slack message. |
 | `.github/workflows/nightly-audit.yml` | Runs the script every night at 02:00 UTC. |
 
@@ -68,10 +68,12 @@ Add `ticket_id`, `agent` and `handled_by` (`ai` or `human`) so you can find the 
    (or `src/export.ts`) at your own conversations first: the sample files are older than 24 hours, so a scheduled run
    finds none of them.
 
-Or with cron on your own server:
+Or with cron on your own server. Keep the key out of the crontab: copy `.env.example` to `.env` (it's in
+`.gitignore`), fill in `PROCEDLY_API_KEY`, make it readable only by the user that runs the job (`chmod 600 .env`)
+and load it in the job:
 
 ```cron
-0 2 * * * cd /opt/audit-api-example && SINCE_HOURS=24 PROCEDLY_API_KEY=pa_live_... node src/index.ts >> audit.log 2>&1
+0 2 * * * cd /opt/audit-api-example && set -a && . ./.env && set +a && SINCE_HOURS=24 node src/index.ts >> audit.log 2>&1
 ```
 
 ## Privacy

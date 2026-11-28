@@ -70,14 +70,26 @@ export class ProcedlyError extends Error {
 export const BATCH_SIZE = 10;
 
 export async function auditBatch(items: AuditItem[], opts: { apiKey: string; baseUrl: string }): Promise<AuditResult[]> {
-  const res = await fetch(`${opts.baseUrl}/api/v1/audits`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${opts.apiKey}`, "content-type": "application/json" },
-    body: JSON.stringify({ conversations: items }),
-    // Ten conversations can take 1–2 minutes; the server answers within 300 seconds.
-    signal: AbortSignal.timeout(300_000),
-  });
-  const body = (await res.json()) as { results?: AuditResult[]; error?: { code: string; message: string } };
+  let res: Response;
+  let body: { results?: AuditResult[]; error?: { code: string; message: string } };
+  try {
+    res = await fetch(`${opts.baseUrl}/api/v1/audits`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${opts.apiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ conversations: items }),
+      // Ten conversations can take 1–2 minutes; the server answers within 300 seconds.
+      signal: AbortSignal.timeout(300_000),
+    });
+  } catch (err) {
+    // A timeout or a dropped connection: no answer at all (status 0). Sending the batch again is safe.
+    throw new ProcedlyError(0, "network_error", err instanceof Error ? err.message : String(err));
+  }
+  try {
+    body = await res.json();
+  } catch {
+    // A proxy or gateway answered instead of the API, for example 502 or 504 with an HTML page.
+    throw new ProcedlyError(res.status, "invalid_response", `The answer wasn't JSON (${res.statusText}).`);
+  }
   if (!res.ok || !body.results) {
     const retryAfter = Number(res.headers.get("retry-after")) || undefined;
     throw new ProcedlyError(res.status, body.error?.code ?? "unknown", body.error?.message ?? res.statusText, retryAfter);
