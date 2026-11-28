@@ -23,13 +23,13 @@ npm start
 ```
 
 With the sample data, the script audits four made-up conversations from `sample-data/conversations`: a cancellation
-handled well, one with a discount above the limit, a damaged parcel and a question no process covers. You need
-processes like "Churn and retention" and "Damaged shipment" (Procedly templates) published to get matches.
+handled well, one with a discount above the limit, a damaged parcel and a question no process covers. To get
+matches, publish processes like "Churn and retention" and "Damaged shipment". Both are Procedly templates.
 
 Each audited process uses 5 executions from your plan. A conversation no process fits uses none, and sending the same
 conversation again returns the saved result as `duplicate` without using executions.
 
-## Settings
+## Environment variables
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -78,8 +78,8 @@ and load it in the job:
 
 ## Privacy
 
-Procedly doesn't keep the conversations you send. Each one is read by the AI model for the audit and then forgotten;
-Procedly keeps the result. The CSV this script writes stays where you run it. The conversations in `sample-data` are
+Procedly doesn't keep the conversations you send. The AI model reads each one for the audit, and Procedly keeps only the
+result. The CSV this script writes stays where you run it. The conversations in `sample-data` are
 made up and contain no personal data.
 
 ## License
