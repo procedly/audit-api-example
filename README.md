@@ -24,7 +24,7 @@ npm start
 
 With the sample data, the script audits four made-up conversations from `sample-data/conversations`: a cancellation
 handled well, one with a discount above the limit, a damaged parcel and a question no process covers. To get
-matches, publish processes like "Churn and retention" and "Damaged shipment". Both are Procedly templates.
+matches, publish processes like "Subscription cancellation" and "Damaged package". Both are Procedly templates.
 
 Each audited process uses 5 executions from your plan. A conversation no process fits uses none, and sending the same
 conversation again returns the saved result as `duplicate` without using executions.
